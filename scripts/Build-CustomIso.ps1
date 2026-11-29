@@ -22,15 +22,15 @@ $cfg = $null
 if (Test-Path -LiteralPath $ConfigPath) {
     $cfg = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
 }
-if ([string]::IsNullOrWhiteSpace($SourceIso) -and $cfg) { $SourceIso = [string]$cfg.source_iso }
-if ([string]::IsNullOrWhiteSpace($OutputIso) -and $cfg) { $OutputIso = [string]$cfg.output_iso }
+if ([string]::IsNullOrWhiteSpace($SourceIso) -and $cfg) { $SourceIso = [string]$cfg.sourceIso }
+if ([string]::IsNullOrWhiteSpace($OutputIso) -and $cfg) { $OutputIso = [string]$cfg.outputIso }
 if ([string]::IsNullOrWhiteSpace($WorkDir)) {
-    if ($cfg -and -not [string]::IsNullOrWhiteSpace([string]$cfg.work_dir)) { $WorkDir = [string]$cfg.work_dir }
+    if ($cfg -and -not [string]::IsNullOrWhiteSpace([string]$cfg.workDir)) { $WorkDir = [string]$cfg.workDir }
     else { $WorkDir = 'D:\IsoBuild' }
 }
-$usePea = $EmbedPea.IsPresent -or ($cfg -and $cfg.embed_pea -eq $true)
-if ([string]::IsNullOrWhiteSpace($PeaDistDir) -and $cfg) { $PeaDistDir = [string]$cfg.pea_dist_dir }
-if ([string]::IsNullOrWhiteSpace($OscdimgPath) -and $cfg) { $OscdimgPath = [string]$cfg.oscdimg_path }
+$usePea = $EmbedPea.IsPresent -or ($cfg -and $cfg.embedPea -eq $true)
+if ([string]::IsNullOrWhiteSpace($PeaDistDir) -and $cfg) { $PeaDistDir = [string]$cfg.peaDistDir }
+if ([string]::IsNullOrWhiteSpace($OscdimgPath) -and $cfg) { $OscdimgPath = [string]$cfg.oscdimgPath }
 
 if ([string]::IsNullOrWhiteSpace($OscdimgPath)) {
     $cmdOsc = Get-Command oscdimg.exe -ErrorAction SilentlyContinue
@@ -191,8 +191,8 @@ try {
             throw "Secrets file not found: $SecretsPath (copy local.secrets.example.json to local.secrets.json)"
         }
         $secrets = Get-Content -LiteralPath $SecretsPath -Raw | ConvertFrom-Json
-        $apiKey = [string]$secrets.deepseek_api_key
-        if ([string]::IsNullOrWhiteSpace($apiKey)) { throw "deepseek_api_key is missing in $SecretsPath" }
+        $apiKey = [string]$secrets.deepseekApiKey
+        if ([string]::IsNullOrWhiteSpace($apiKey)) { throw "deepseekApiKey is missing in $SecretsPath" }
     }
 
     Write-Log "=== Build-CustomIso Started ==="

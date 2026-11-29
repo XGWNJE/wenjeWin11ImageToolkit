@@ -1,6 +1,6 @@
 <div align="center">
 
-# wenje-win11-image-toolkit
+# wenjeWin11ImageToolkit
 
 从官方 Windows 11 原版 ISO 出发，用 AI Agent 精准移除不想要的功能、守住兼容底线，稳定交付可引导的成品镜像。
 
@@ -25,7 +25,7 @@ Default GameBar -> {'UseNexusForGameBarEnabled': 0, 'ShowStartupPanel': 0}
 
 直接让 AI Agent 从零写脚本删 Windows 11 功能，很容易在真实装机里踩中隐蔽大坑：删掉 Edge 把 WebView2 连带破坏导致一堆应用打不开、删掉 Xbox 后每次连蓝牙都弹出 `ms-gamingoverlay` 窗口把全屏游戏踢回桌面、离线挂载忘记 `reg unload` 导致 WIM 提交锁死，或者脚本语法不兼容直接闪退。
 
-`wenje-win11-image-toolkit` 把这些实战经验沉淀成**「能删什么 / 必须留什么 / 删后怎么兜底」的标准清单、Agent 协作红线（[AGENTS.md](AGENTS.md)）和可直接复用的封装脚本**。你不需要从头教 Agent 避坑，只需告诉它你想去掉哪些功能，Agent 就能沿着这条路径把成品镜像交到你手里。
+`wenjeWin11ImageToolkit` 把这些实战经验沉淀成**「能删什么 / 必须留什么 / 删后怎么兜底」的标准清单、Agent 协作红线（[AGENTS.md](AGENTS.md)）和可直接复用的封装脚本**。你不需要从头教 Agent 避坑，只需告诉它你想去掉哪些功能，Agent 就能沿着这条路径把成品镜像交到你手里。
 
 ## 怎么和 Agent 配合
 

@@ -9,9 +9,9 @@ $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($ConfigPath)) { $ConfigPath = Join-Path $PSScriptRoot '..\local.config.json' }
 if ([string]::IsNullOrWhiteSpace($IsoPath) -and (Test-Path -LiteralPath $ConfigPath)) {
     $cfg = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
-    $IsoPath = [string]$cfg.output_iso
+    $IsoPath = [string]$cfg.outputIso
 }
-if ([string]::IsNullOrWhiteSpace($IsoPath)) { throw 'IsoPath is required. Pass -IsoPath or configure output_iso in local.config.json.' }
+if ([string]::IsNullOrWhiteSpace($IsoPath)) { throw 'IsoPath is required. Pass -IsoPath or configure outputIso in local.config.json.' }
 if (-not (Test-Path -LiteralPath $IsoPath)) { throw "ISO not found: $IsoPath" }
 
 if ([string]::IsNullOrWhiteSpace($SevenZip)) {

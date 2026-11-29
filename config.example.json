@@ -1,8 +1,8 @@
 {
-  "source_iso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64.iso",
-  "output_iso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64_optimized.iso",
-  "work_dir": "D:\\IsoBuild",
-  "embed_pea": false,
-  "pea_dist_dir": "",
-  "oscdimg_path": ""
+  "sourceIso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64.iso",
+  "outputIso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64_optimized.iso",
+  "workDir": "D:\\IsoBuild",
+  "embedPea": false,
+  "peaDistDir": "",
+  "oscdimgPath": ""
 }

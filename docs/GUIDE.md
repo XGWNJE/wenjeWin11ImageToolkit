@@ -49,22 +49,22 @@
 
 ```json
 {
-  "source_iso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64.iso",
-  "output_iso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64_optimized.iso",
-  "work_dir": "D:\\IsoBuild",
-  "embed_pea": false,
-  "pea_dist_dir": "",
-  "oscdimg_path": ""
+  "sourceIso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64.iso",
+  "outputIso": "D:\\ISOs\\Win11_25H2_Pro_zh-CN_x64_optimized.iso",
+  "workDir": "D:\\IsoBuild",
+  "embedPea": false,
+  "peaDistDir": "",
+  "oscdimgPath": ""
 }
 ```
 
 | 字段 / 参数 | 说明 |
 | --- | --- |
-| `source_iso` / `-SourceIso` | 原始 Windows 11 ISO 路径（只读挂载，不会被修改） |
-| `output_iso` / `-OutputIso` | 输出的新 ISO 路径 |
-| `work_dir` / `-WorkDir` | 临时解包与挂载目录，建议放在剩余空间 > 40 GB 的分区，成功后自动清理 |
-| `embed_pea` / `-EmbedPea` | 是否把便携调试 Agent（PEA）嵌入镜像 `C:\Tools\PEA\`（需在 `local.secrets.json` 配置密钥） |
-| `oscdimg_path` / `-OscdimgPath` | 可选，留空时自动从系统环境与 WinGet / ADK 路径查找 |
+| `sourceIso` / `-SourceIso` | 原始 Windows 11 ISO 路径（只读挂载，不会被修改） |
+| `outputIso` / `-OutputIso` | 输出的新 ISO 路径 |
+| `workDir` / `-WorkDir` | 临时解包与挂载目录，建议放在剩余空间 > 40 GB 的分区，成功后自动清理 |
+| `embedPea` / `-EmbedPea` | 是否把便携调试 Agent（PEA）嵌入镜像 `C:\Tools\PEA\`（需在 `local.secrets.json` 配置密钥） |
+| `oscdimgPath` / `-OscdimgPath` | 可选，留空时自动从系统环境与 WinGet / ADK 路径查找 |
 
 ## 排错
 
