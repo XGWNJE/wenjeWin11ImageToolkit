@@ -1,0 +1,7 @@
+local.secrets.json
+local.config.json
+logs/
+*.iso
+*.wim
+*.esd
+scratch/
