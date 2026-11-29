@@ -19,6 +19,7 @@
 - `Run-AllAsAdmin.cmd`：管理员一键入口（本机修复 + 按 `local.config.json` 构建 ISO）。
 - `Resume-PackIsoAsAdmin.cmd`：管理员断点续跑入口（WIM 导出 + 封包）。
 - `config.example.json` / `local.secrets.example.json`：公开配置与密钥模板。
+- `docs/GUIDE.md`：脚本速查、配置说明与排错指南。
 - `scripts/Fix-LocalBluetoothGameBarPopup.ps1`：本机蓝牙/GameBar 弹窗修复脚本。
 - `scripts/Build-CustomIso.ps1`：离线挂载、可选嵌入 PEA、优化清理与封装新 ISO 主脚本。
 - `scripts/Verify-CustomIso.ps1`：非管理员只读验证新 ISO 的脚本。
