@@ -2,7 +2,7 @@
 
 # wenje-win11-image-toolkit
 
-修复精简版 Windows 11 连接蓝牙时弹出 `ms-gamingoverlay` 抢焦点踢出全屏游戏的 Bug，并提供可复现的离线 ISO 瘦身与封装脚本。
+输入 Windows 11 ISO → 离线清理 `WinSxS`、移除 Edge 浏览器本体与 `OneDriveSetup.exe`、重建高压缩 WIM 并封装双引导新 ISO，同时固化防蓝牙弹窗修复（可选嵌入离线工具）。
 
 [适用场景](#适用场景) · [环境准备](#环境准备) · [五分钟上手](#五分钟上手) · [脚本速查](#脚本速查) · [配置](#配置) · [排错](#排错) · [路线规划](#路线规划)
 
@@ -12,11 +12,12 @@
 
 ## 适用场景
 
-很多精简版 Windows 11 镜像删除了 Xbox / Game Bar 应用，但没有切断后台 WinRT 激活项与系统默认配置。结果就是每次连接蓝牙耳机或手柄，系统尝试调起 `ms-gamingoverlay:` 协议失败，弹出系统级提示窗直接把全屏游戏踢到桌面。
+把原版或已集成更新的 Windows 11 ISO 做**可复现的离线瘦身、去冗余与重封装**（实测可把膨胀至 12.07 GB 的 25H2 镜像压回 8.26 GB，并消除 WIM 引用计数异常）：
 
-本工具集覆盖两类需求：
-- **仅修当前电脑**：双击或管理员运行脚本，3 秒修好本机注册表，不再弹窗抢焦点。
-- **二次优化 Win11 ISO**：离线把修复固化进 `install.wim`，同时清理膨胀的 `WinSxS`、移除 Edge 浏览器本体与 `OneDriveSetup.exe`（完整保留 `Microsoft-Edge-WebView`、商店与 `GameInputSvc`），并可选嵌入离线急救 Agent（PEA）。
+- **组件存储瘦身与 WIM 重建**：离线执行 `DISM /StartComponentCleanup /ResetBase`（支持自动降级），并用 `/Compress:max` 导出重建 `install.wim` 与 `boot.wim`，重新生成 BIOS + UEFI 双引导 ISO。
+- **浏览器与冗余安装器清理**：移除 Edge 浏览器本体、`EdgeUpdate`（及禁止自动重装策略）和 `OneDriveSetup.exe`，同时**完整保留 `Microsoft-Edge-WebView`、应用商店、Terminal 与 `GameInputSvc`**，保证常用软件和游戏兼容性。
+- **可选嵌入便携工具**：支持通过开关把离线急救/调试 Agent（PEA）一并打包进新系统的 `C:\Tools\PEA\`，装机后无需浏览器即可直接命令行联网拉取工具。
+- **附带精简系统踩坑修复**：离线固化并支持单机修复「精简 Xbox 组件后连接蓝牙触发 `ms-gamingoverlay` 弹窗踢出全屏游戏」的问题。
 
 ```console
 > .\scripts\Verify-CustomIso.ps1
@@ -29,51 +30,51 @@ Policy AllowGameDVR -> 0
 
 ## 环境准备
 
-- **仅修复当前电脑**：Windows 10/11 自带 PowerShell 5.1 即可，**无需安装任何额外工具**。
-- **构建与校验 ISO**（按需安装）：
+- **离线构建与重封装 ISO**：Windows 10/11 管理员权限 + `oscdimg.exe`（剩余磁盘空间建议 > 40 GB）：
 
 ```powershell
-# 1. 构建可引导 ISO 必需
+# 1. 构建双引导 ISO 必需
 winget install --id Microsoft.OSCDIMG -e
 
-# 2. 只读校验 ISO 内容必需（Verify-CustomIso.ps1）
+# 2. 只读校验输出 ISO 内容必需（Verify-CustomIso.ps1）
 winget install --id 7zip.7zip -e
 python -m pip install --user python-registry
 ```
 
+- **仅修复当前电脑蓝牙弹窗**：Windows 自带 PowerShell 5.1 即可，无需安装额外工具。
+
 ## 五分钟上手
 
-### 场景 A：只修当前这台电脑的蓝牙弹窗
-
-1. 右键 [Fix-LocalOnlyAsAdmin.cmd](Fix-LocalOnlyAsAdmin.cmd) → **以管理员身份运行**。
-2. 看到 `[OK] Done.` 后，**注销或重启一次电脑**即可生效。
-
-### 场景 B：离线优化你的 Windows 11 ISO
+### 场景 A：离线瘦身并封装新版 Windows 11 ISO（主流程）
 
 ```powershell
-# 1. 复制模板并填写你自己的 ISO 路径
+# 1. 复制模板并填写原始 ISO 与输出 ISO 路径
 Copy-Item config.example.json local.config.json
 notepad local.config.json
 ```
 
-2. 如果 `local.config.json` 中开启了 `"embed_pea": true`，请同步复制 `local.secrets.example.json` 为 `local.secrets.json` 并填入你的 API Key（两个 `local.*.json` 均已被 `.gitignore` 忽略，不会误提交）。
-3. 右键 [Run-AllAsAdmin.cmd](Run-AllAsAdmin.cmd) → **以管理员身份运行**（约 5–15 分钟，主要耗时在 `WinSxS` 清理与高压缩导出）。
-4. 构建完成后运行只读校验：
+2. 若需在镜像内同时嵌入 PEA 工具，可将 `local.config.json` 中 `"embed_pea"` 设为 `true`，并复制 `local.secrets.example.json` 为 `local.secrets.json` 填入密钥（两个 `local.*.json` 均已被 `.gitignore` 忽略）。
+3. 右键 [Run-AllAsAdmin.cmd](Run-AllAsAdmin.cmd) → **以管理员身份运行**（约 5–15 分钟，自动完成本机修复、离线挂载清理、WIM 导出、ISO 封包及临时目录清理）。
+4. 封装完成后，运行只读校验脚本确认体积与镜像内容：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Verify-CustomIso.ps1
 ```
 
+### 场景 B：仅修复当前已装系统的蓝牙弹窗
+
+右键 [Fix-LocalOnlyAsAdmin.cmd](Fix-LocalOnlyAsAdmin.cmd) → **以管理员身份运行**，完成后注销或重启一次即可。
+
 ## 脚本速查
 
 | 文件 | 权限 | 用途 |
 | --- | --- | --- |
-| [Fix-LocalOnlyAsAdmin.cmd](Fix-LocalOnlyAsAdmin.cmd) | 管理员 | 仅修复当前系统的蓝牙 / GameBar 抢焦点弹窗 |
-| [Run-AllAsAdmin.cmd](Run-AllAsAdmin.cmd) | 管理员 | 一键修复本机 + 按 `local.config.json` 构建优化版 ISO |
-| [Resume-PackIsoAsAdmin.cmd](Resume-PackIsoAsAdmin.cmd) | 管理员 | 若构建中途中断且 `iso_root` 已提交，从 WIM 导出与封包续跑 |
-| [scripts/Fix-LocalBluetoothGameBarPopup.ps1](scripts/Fix-LocalBluetoothGameBarPopup.ps1) | 管理员 | 写入空协议占位、接管 `PresenceWriter` 权限并禁用 `GameDVR` |
-| [scripts/Build-CustomIso.ps1](scripts/Build-CustomIso.ps1) | 管理员 | 离线挂载、注册表固化、清理 Edge/OneDrive/WinSxS、导出封包 |
+| [Run-AllAsAdmin.cmd](Run-AllAsAdmin.cmd) | 管理员 | 按 `local.config.json` 一键构建瘦身封装版 ISO（含本机修复） |
+| [Resume-PackIsoAsAdmin.cmd](Resume-PackIsoAsAdmin.cmd) | 管理员 | 若构建中途中断且 `iso_root` 已提交，从 WIM 导出与封包断点续跑 |
+| [scripts/Build-CustomIso.ps1](scripts/Build-CustomIso.ps1) | 管理员 | 离线挂载、清理 `WinSxS`/Edge/OneDrive、固化注册表、导出与封包主脚本 |
 | [scripts/Verify-CustomIso.ps1](scripts/Verify-CustomIso.ps1) | 普通用户 | 只读检验输出 ISO 的体积、WIM 引用计数、注册表项与留存组件 |
+| [Fix-LocalOnlyAsAdmin.cmd](Fix-LocalOnlyAsAdmin.cmd) | 管理员 | 仅修复当前电脑蓝牙 / GameBar 抢焦点弹窗 |
+| [scripts/Fix-LocalBluetoothGameBarPopup.ps1](scripts/Fix-LocalBluetoothGameBarPopup.ps1) | 管理员 | 写入空协议占位、接管 `PresenceWriter` 权限并禁用 `GameDVR` |
 
 ## 配置
 
@@ -90,9 +91,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Verify-CustomIso.p
 }
 ```
 
-| 字段 / 环境变量 | 说明 |
+| 字段 / 参数 | 说明 |
 | --- | --- |
-| `source_iso` / `-SourceIso` | 原始 Windows 11 ISO 路径（不会被修改） |
+| `source_iso` / `-SourceIso` | 原始 Windows 11 ISO 路径（只读挂载，不会被修改） |
 | `output_iso` / `-OutputIso` | 输出的新 ISO 路径 |
 | `work_dir` / `-WorkDir` | 临时解包与挂载目录，建议放在剩余空间 > 40 GB 的分区，成功后自动清理 |
 | `embed_pea` / `-EmbedPea` | 是否把便携调试 Agent（PEA）嵌入镜像 `C:\Tools\PEA\` |
